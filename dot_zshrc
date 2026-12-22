@@ -66,8 +66,19 @@ eval "$(zoxide init zsh)"
 eval "$(starship init zsh)"
 
 # fzf-sesh
-source ~/.local/share/fzf-sesh/bin/fzf-sesh
-export PATH=$PATH:$HOME/.local/share/fzf-sesh/bin
+sesh() {
+  [[ -z "$1" ]] && set -- picker -di
+  [[ "$1" == (worktree|wt) && -z "$2" ]] && set -- "$1" picker -i
+
+  if [[ -n "$TMUX" && ${@[(I)-h|--help]} -eq 0 ]] && {
+       [[ "$1" == "picker" ]] ||
+       [[ "$1" == (worktree|wt) && "$2" == "picker" ]]
+     }; then
+    tmux display-popup -h 50% -w 50% -E "command sesh ${(j: :)${(@q)@}}"
+  else
+    command sesh "$@"
+  fi
+}
 
 # git using fugitive
 git() {
